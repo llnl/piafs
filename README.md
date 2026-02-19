@@ -34,7 +34,19 @@ git clone https://github.com/LLNL/piafs.git
 
 ## Documentation
 
-Running `doxygen Doxyfile` will generate the documentation.
+**Online Documentation:** The complete documentation is available at [piafs.readthedocs.io](https://piafs.readthedocs.io/)
+
+**Building Documentation Locally:**
+
+To build the Sphinx documentation locally:
+```bash
+cd docs
+pip install -r requirements.txt
+make html
+```
+The generated HTML documentation will be in `docs/build/html/`. Open `docs/build/html/index.html` in a browser to view.
+
+**API Documentation:** Running `doxygen Doxyfile` will generate the API reference documentation.
 
 ## Compiling
 
@@ -234,6 +246,10 @@ PIAFS_DIR=/path/to/piafs
 2D:
 + If `op_file_format` is set to `tecplot2d`, the solutions are written as a 2D ASCII Tecplot file and
   can be visualized in Tecplot or VisIt.
+
+## Funding
+
+This work was funded by the Laboratory Research and Development Program at LLNL under Project Tracking Code No. 24-ERD-001.
 
 ## Release
 
