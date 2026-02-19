@@ -46,5 +46,20 @@ TESTS_ENVIRONMENT = \
 	BENCHMARKS_DIR=$(abs_top_builddir)/test_run_temp/benchmarks \
 	EXPECTED_BENCHMARKS="$(REGRESSION_BENCHMARKS)"
 
-# Run all regression tests through wrapper script with individual reporting
+# Conditionally run regression tests based on MPI implementation
+# Skip for OpenMPI (benchmarks were generated with MPICH)
+if !SKIP_REGRESSION_TESTS
 TESTS = Tests/autotools/run_all_tests.sh
+else
+TESTS =
+endif
+
+# For out-of-source builds, create symlink to test scripts in build directory
+check-local:
+	@test -d Tests || mkdir -p Tests
+	@test -d Tests/autotools || mkdir -p Tests/autotools
+	@for script in run_all_tests.sh setup_benchmarks.sh run_regression_test.sh generate-test-scripts.sh regression_test_wrapper.sh; do \
+		if test ! -e Tests/autotools/$$script; then \
+			ln -sf $(abs_top_srcdir)/Tests/autotools/$$script Tests/autotools/$$script; \
+		fi; \
+	done
