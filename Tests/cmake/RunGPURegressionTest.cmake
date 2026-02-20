@@ -127,10 +127,12 @@ file(APPEND "${RUN_SCRIPT}" "echo \"Running PIAFS with ${MPI_RANKS} GPU(s)...\"\
 
 if(IS_MATRIX)
   # Matrix uses srun with -G flag for GPU allocation
-  file(APPEND "${RUN_SCRIPT}" "srun -p pdebug -n ${MPI_RANKS} -G ${MPI_RANKS} -N 1 ${PIAFS_EXEC} 2>&1 | tee -a out.log\n")
+  # Note: Running inside CI allocation, use --overlap and disable CPU binding
+  file(APPEND "${RUN_SCRIPT}" "srun --overlap --cpu-bind=none -n ${MPI_RANKS} -G ${MPI_RANKS} -N 1 ${PIAFS_EXEC} 2>&1 | tee -a out.log\n")
 elseif(IS_TUOLUMNE)
   # Tuolumne uses flux run with --gpus-per-task
-  file(APPEND "${RUN_SCRIPT}" "flux run --exclusive --nodes=1 --ntasks ${MPI_RANKS} --gpus-per-task 1 -q=pdebug ${PIAFS_EXEC} 2>&1 | tee -a out.log\n")
+  # Note: Running inside CI allocation, no need to specify queue or --exclusive flag
+  file(APPEND "${RUN_SCRIPT}" "flux run --nodes=1 --ntasks ${MPI_RANKS} --gpus-per-task 1 ${PIAFS_EXEC} 2>&1 | tee -a out.log\n")
 else()
   message(FATAL_ERROR "Unknown system: ${HOSTNAME}. Expected matrix* or tuolumne*")
 endif()

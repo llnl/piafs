@@ -70,29 +70,30 @@ if(ENABLE_GPU AND ENABLE_HIP)
   # For HIP builds, CMAKE_CXX_COMPILER should be hipcc or an MPI wrapper configured to use hipcc/rocmcc
   get_filename_component(CXX_COMPILER_NAME "${CMAKE_CXX_COMPILER}" NAME)
   
-  # Check if it's hipcc, rocmcc, or an MPI wrapper
-  if(CXX_COMPILER_NAME MATCHES "hipcc|rocmcc|mpicxx|mpiCC|mpic\\+\\+")
+  # Check if it's hipcc, rocmcc, Cray compiler wrapper (CC/cc), or an MPI wrapper
+  if(CXX_COMPILER_NAME MATCHES "^(hipcc|rocmcc|CC|cc|mpicxx|mpiCC|mpic\\+\\+|ftn)$")
     message(STATUS "HIP-compatible C++ compiler detected: ${CMAKE_CXX_COMPILER}")
-    # For MPI wrappers, verify they're using a HIP-compatible compiler
-    if(CXX_COMPILER_NAME MATCHES "mpi")
+    # For MPI/Cray wrappers, verify they're using a HIP-compatible compiler
+    if(CXX_COMPILER_NAME MATCHES "mpi|CC|cc|ftn")
       execute_process(
         COMMAND ${CMAKE_CXX_COMPILER} --version
         OUTPUT_VARIABLE CXX_VERSION_OUTPUT
         ERROR_QUIET
       )
-      if(CXX_VERSION_OUTPUT MATCHES "hipcc|rocmcc|clang.*HIP|amdclang")
-        message(STATUS "MPI wrapper is using HIP-compatible compiler")
+      if(CXX_VERSION_OUTPUT MATCHES "hipcc|rocmcc|clang.*HIP|amdclang|Cray clang")
+        message(STATUS "Compiler wrapper is using HIP-compatible compiler")
       else()
-        message(WARNING "MPI C++ compiler wrapper may not be using hipcc/rocmcc as underlying compiler")
+        message(WARNING "Compiler wrapper may not be using hipcc/rocmcc as underlying compiler")
         message(WARNING "Compiler version output: ${CXX_VERSION_OUTPUT}")
-        message(WARNING "If build fails, ensure MPI wrappers are configured with HIP-compatible compilers")
+        message(WARNING "If build fails, ensure compiler wrappers are configured with HIP-compatible compilers")
       endif()
     endif()
   else()
-    message(WARNING "For HIP builds, CMAKE_CXX_COMPILER should be hipcc/rocmcc or MPI wrapper configured with HIP compiler")
+    message(WARNING "For HIP builds, CMAKE_CXX_COMPILER should be hipcc/rocmcc, Cray CC/cc, or MPI wrapper configured with HIP compiler")
     message(WARNING "Found: ${CMAKE_CXX_COMPILER}")
     message(WARNING "For non-MPI builds: cmake -DCMAKE_CXX_COMPILER=hipcc ...")
     message(WARNING "For MPI builds: Use MPI compiler wrapper configured with hipcc/rocmcc")
+    message(WARNING "For Cray systems: Use CC (with rocmcc module loaded)")
     message(FATAL_ERROR "HIP build requires HIP-compatible C++ compiler")
   endif()
   

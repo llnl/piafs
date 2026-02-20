@@ -116,7 +116,8 @@ endif()
 # Add PIAFS execution command
 file(APPEND "${RUN_SCRIPT}" "# Run PIAFS\n")
 file(APPEND "${RUN_SCRIPT}" "echo \"Running PIAFS with ${MPI_RANKS} MPI rank(s)...\"\n")
-file(APPEND "${RUN_SCRIPT}" "srun -p pdebug -n ${MPI_RANKS} ${PIAFS_EXEC} 2>&1 | tee -a out.log\n")
+# Note: Running inside CI allocation, no need to specify partition
+file(APPEND "${RUN_SCRIPT}" "srun --overlap --cpu-bind=none -n ${MPI_RANKS} ${PIAFS_EXEC} 2>&1 | tee -a out.log\n")
 
 # Make run script executable
 file(CHMOD "${RUN_SCRIPT}" PERMISSIONS
