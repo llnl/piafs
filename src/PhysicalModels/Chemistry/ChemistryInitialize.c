@@ -316,14 +316,23 @@ int ChemistryInitialize( void*  s, /*!< Solver object of type #HyPar */
   /* compute O2 fraction */
   chem->f_O2 = 1.0 - chem->f_CO2;
 
+  /*compute mass fractions */
+  
+  chem->fm_O2 =  chem->f_O2 * chem->M_O2 / (chem->f_O2 * chem->M_O2 + chem->f_CO2 * chem->M_CO2 ) ; 
+  chem->fm_CO2 = chem->f_CO2 * chem->M_CO2 / (chem->f_O2 * chem->M_O2 + chem->f_CO2 * chem->M_CO2 ) ; 
+
   /* compute gas properties */
   chem->R = chem->NA*chem->kB / (chem->f_O2*chem->M_O2 + chem->f_CO2*chem->M_CO2);
-  chem->Cp = chem->f_O2*chem->Cp_O2 + chem->f_CO2*chem->Cp_CO2;
-  chem->Cv = chem->f_O2*chem->Cv_O2 + chem->f_CO2*chem->Cv_CO2;
+  //chem->Cp = chem->f_O2*chem->Cp_O2 + chem->f_CO2*chem->Cp_CO2;
+  chem->Cp = chem->fm_O2*chem->Cp_O2 + chem->fm_CO2*chem->Cp_CO2;
+  //chem->Cv = chem->f_O2*chem->Cv_O2 + chem->f_CO2*chem->Cv_CO2;
+  chem->Cv = chem->fm_O2*chem->Cv_O2 + chem->fm_CO2*chem->Cv_CO2;
   chem->gamma = chem->Cp / chem->Cv;
 
-  chem->mu0    = chem->f_O2*chem->mu0_O2    + chem->f_CO2*chem->mu0_CO2;
-  chem->kappa0 = chem->f_O2*chem->kappa0_O2 + chem->f_CO2*chem->kappa0_CO2;
+  //chem->mu0    = chem->f_O2*chem->mu0_O2    + chem->f_CO2*chem->mu0_CO2;
+  chem->mu0    = (chem->f_O2*chem->mu0_O2*sqrt(chem->M_O2)    + chem->f_CO2*chem->mu0_CO2*sqrt(chem->M_CO2) ) / ( chem->f_O2*sqrt(chem->M_O2) + chem->f_CO2*sqrt(chem->M_CO2)  ) ;
+  //chem->kappa0 = chem->f_O2*chem->kappa0_O2 + chem->f_CO2*chem->kappa0_CO2;
+  chem->kappa0    = (chem->f_O2*chem->kappa0_O2*sqrt(chem->M_O2)    + chem->f_CO2*chem->kappa0_CO2*sqrt(chem->M_CO2) ) / ( chem->f_O2*sqrt(chem->M_O2) + chem->f_CO2*sqrt(chem->M_CO2)  ) ;
 
   /* compute some basic quantities */
   chem->kUV = 2 * chem->pi / chem->lambda_UV;
