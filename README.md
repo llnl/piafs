@@ -254,3 +254,5 @@ This work was funded by the Laboratory Research and Development Program at LLNL 
 ## Release
 
 LLNL-CODE-2015997
+
+**DOI:** [10.11578/dc.20260220.15](https://doi.org/10.11578/dc.20260220.15)
