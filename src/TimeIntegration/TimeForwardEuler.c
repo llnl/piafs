@@ -6,6 +6,7 @@
     @author Debojyoti Ghosh
 */
 
+#include <stdio.h>
 #include <basic.h>
 #include <arrayfunctions.h>
 #include <simulation_object.h>
@@ -29,10 +30,14 @@ int TimeForwardEuler(
                       void *ts /*!< Time integrator object of type #TimeIntegration */
                     )
 {
+
   TimeIntegration* TS = (TimeIntegration*) ts;
+
   SimulationObject* sim = (SimulationObject*) TS->simulation;
+
   int ns, nsims = TS->nsims;
   _DECLARE_IERR_;
+
 
   for (ns = 0; ns < nsims; ns++) {
 
@@ -53,6 +58,16 @@ int TimeForwardEuler(
                   TS->dt,
                   solver->u,
                   TS->u_sizes[ns] );
+
+    /* Check for NaN/Inf in updated solution (Debug builds only) */
+#ifdef PIAFS_NAN_CHECK
+    for (int i = 0; i < TS->u_sizes[ns]; i++) {
+      if (isnan(solver->u[i]) || isinf(solver->u[i])) {
+        fprintf(stderr,"ERROR in TimeForwardEuler: NaN/Inf detected in solution at index %d, time=%e, dt=%e.\n",i,TS->waqt,TS->dt);
+        exit(1);
+      }
+    }
+#endif
 
     _ArrayScaleCopy1D_( solver->StageBoundaryIntegral,
                         TS->dt,

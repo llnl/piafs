@@ -14,6 +14,10 @@
 #include <basic.h>
 #include <string.h>
 
+#ifndef _ZDIR_
+#define _ZDIR_ 2
+#endif
+
 /* Species indexing */
 #define iO2   0
 #define iO3   1
@@ -167,8 +171,10 @@ typedef struct chemistry_parameters {
   double kUV; /*!<pump beam wave vector */
   double kg; /*!< grating wave vector */
 
-  double f_CO2; /*!< CO2 fraction */
-  double f_O2; /*!< O2 fraction */
+  double f_CO2; /*!< CO2 mole fraction */
+  double fm_CO2; /*!< CO2 mass fraction */
+  double f_O2; /*!< O2 mole fraction */
+  double fm_O2; /*!< O2 mass fraction */
   double f_O3; /*!< O3 fraction */
   double Ptot; /*!< total gas pressure in Pascals */
   double Ti; /*!< initial temperature in Kelvin */

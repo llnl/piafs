@@ -9,12 +9,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 #include <basic.h>
 #include <arrayfunctions.h>
 #include <io.h>
 #include <physicalmodels/chemistry.h>
 #include <mpivars.h>
 #include <hypar.h>
+#include <gpu_runtime.h>
+#include <physicalmodels/gpu_chemistry.h>
 
 void ChemistrySetPhotonDensity(void*,void*,void*,double);
 
@@ -35,7 +38,7 @@ void ChemistrySetPhotonDensity(void*,void*,void*,double);
 
     Keyword name       | Type         | Variable                        | Default value
     ------------------ | ------------ | ------------------------------- | ------------------------
-    lambda_UV          | double       | #Chemistry::lambda_UB           | 2.48e-7 (248 nm)
+    lambda_UV          | double       | #Chemistry::lambda_UV           | 2.48e-7 (248 nm)
     theta              | double       | #Chemistry::theta               | 0.17*pi/180 radians
     f_CO2              | double       | #Chemistry::f_CO2               | 0
     f_O3               | double       | #Chemistry::f_O3                | 0.005
@@ -78,6 +81,10 @@ int ChemistryInitialize( void*  s, /*!< Solver object of type #HyPar */
 
   static int count = 0;
 
+  if (!mpi->rank) {
+    fflush(stdout);
+  }
+
   /* Number of flow variables (Euler/Navier-Stokes) */
   chem->n_flow_vars = n_flowvars;
 
@@ -109,9 +116,19 @@ int ChemistryInitialize( void*  s, /*!< Solver object of type #HyPar */
 
   chem->t_start = 0.0;
   chem->t_pulse = 10*1e-9; // 10 nanoseconds
-  chem->Lz = 0.03; // 30 milimeters
+
+  double zmax = 0.0;
+  if (solver->ndims == 3) {
+    // get zmax of the domain
+    _GetCoordinate_(_ZDIR_,solver->dim_local[_ZDIR_]-1,solver->dim_local,solver->ghosts,solver->x,zmax);
+    MPIMax_double(&zmax, &zmax, 1, &mpi->world);
+    chem->Lz = zmax;
+    chem->nz = solver->dim_global[_ZDIR_];
+  } else {
+    chem->Lz = 0.03; // 30 milimeters
+    chem->nz = 22;
+  }
   chem->z_mm = 0.0;
-  chem->nz = 22;
 
   chem->k0a = 0.9 * 3.3e-13; // s^{-1}
   chem->k0b = 0.1 * 3.3e-13; // s^{-1}
@@ -285,18 +302,37 @@ int ChemistryInitialize( void*  s, /*!< Solver object of type #HyPar */
     fprintf(stderr,"ERROR in ChemistryInitialize(): f_O3 is not between 0.0 and 1.0 !!!\n");
     return 1;
   }
+  if (solver->ndims == 3) {
+    if (chem->Lz != zmax) {
+      fprintf(stderr,"ERROR in ChemistryInitialize(): grid zmax (%1.2e) is not equal to Lz specified in chemistry.inp (%1.2e).\n", zmax, chem->Lz);
+      return 1;
+    }
+    if (chem->nz != solver->dim_global[_ZDIR_]) {
+      fprintf(stderr,"ERROR in ChemistryInitialize(): grid kmax (%d) is not equal to nz specified in chemistry.inp (%d).\n", solver->dim_global[_ZDIR_], chem->nz);
+      return 1;
+    }
+  }
 
   /* compute O2 fraction */
   chem->f_O2 = 1.0 - chem->f_CO2;
 
+  /*compute mass fractions */
+  
+  chem->fm_O2 =  chem->f_O2 * chem->M_O2 / (chem->f_O2 * chem->M_O2 + chem->f_CO2 * chem->M_CO2 ) ; 
+  chem->fm_CO2 = chem->f_CO2 * chem->M_CO2 / (chem->f_O2 * chem->M_O2 + chem->f_CO2 * chem->M_CO2 ) ; 
+
   /* compute gas properties */
   chem->R = chem->NA*chem->kB / (chem->f_O2*chem->M_O2 + chem->f_CO2*chem->M_CO2);
-  chem->Cp = chem->f_O2*chem->Cp_O2 + chem->f_CO2*chem->Cp_CO2;
-  chem->Cv = chem->f_O2*chem->Cv_O2 + chem->f_CO2*chem->Cv_CO2;
+  //chem->Cp = chem->f_O2*chem->Cp_O2 + chem->f_CO2*chem->Cp_CO2;
+  chem->Cp = chem->fm_O2*chem->Cp_O2 + chem->fm_CO2*chem->Cp_CO2;
+  //chem->Cv = chem->f_O2*chem->Cv_O2 + chem->f_CO2*chem->Cv_CO2;
+  chem->Cv = chem->fm_O2*chem->Cv_O2 + chem->fm_CO2*chem->Cv_CO2;
   chem->gamma = chem->Cp / chem->Cv;
 
-  chem->mu0    = chem->f_O2*chem->mu0_O2    + chem->f_CO2*chem->mu0_CO2;
-  chem->kappa0 = chem->f_O2*chem->kappa0_O2 + chem->f_CO2*chem->kappa0_CO2;
+  //chem->mu0    = chem->f_O2*chem->mu0_O2    + chem->f_CO2*chem->mu0_CO2;
+  chem->mu0    = (chem->f_O2*chem->mu0_O2*sqrt(chem->M_O2)    + chem->f_CO2*chem->mu0_CO2*sqrt(chem->M_CO2) ) / ( chem->f_O2*sqrt(chem->M_O2) + chem->f_CO2*sqrt(chem->M_CO2)  ) ;
+  //chem->kappa0 = chem->f_O2*chem->kappa0_O2 + chem->f_CO2*chem->kappa0_CO2;
+  chem->kappa0    = (chem->f_O2*chem->kappa0_O2*sqrt(chem->M_O2)    + chem->f_CO2*chem->kappa0_CO2*sqrt(chem->M_CO2) ) / ( chem->f_O2*sqrt(chem->M_O2) + chem->f_CO2*sqrt(chem->M_CO2)  ) ;
 
   /* compute some basic quantities */
   chem->kUV = 2 * chem->pi / chem->lambda_UV;
@@ -349,8 +385,20 @@ int ChemistryInitialize( void*  s, /*!< Solver object of type #HyPar */
   chem->q5_norm  = 1.81 * chem->e/Ei;
   chem->q6_norm  = 0.42 * chem->e/Ei;
 
-  chem->dz = chem->Lz / chem->nz;
-  chem->z_i = (int)(ceil(chem->z_mm*0.001 * chem->nz / chem->Lz));
+  chem->nspecies = 8; // O2, O3, 1D, 1Dg, 3Su, 1Sg, CO2, hnu
+  chem->z_i = (solver->ndims == 3 ? -INT_MAX : (int)(ceil(chem->z_mm*0.001 * chem->nz / chem->Lz)));
+  int nz = (solver->ndims == 3 ? 1 : chem->z_i + 1);
+  chem->n_reacting_species = (chem->nspecies - 1) * nz; // not include hnu
+  if (solver->ndims == 3) {
+    _GetCoordinate_(_ZDIR_,0,solver->dim_local,solver->ghosts,solver->dxinv,chem->dz);
+    chem->dz = 1.0/chem->dz * chem->L_ref;
+    chem->z_stride = 0;
+    chem->Lz *= chem->L_ref;
+  } else {
+    chem->dz = chem->Lz / chem->nz;
+    chem->z_stride = chem->nspecies - 1;
+  }
+  chem->grid_stride = chem->n_flow_vars+chem->n_reacting_species;
 
   if (!mpi->rank) {
     printf("Constants:\n");
@@ -388,8 +436,10 @@ int ChemistryInitialize( void*  s, /*!< Solver object of type #HyPar */
     printf("    Pulse duration: %1.4e (s), %1.4e (normalized)\n",
                 chem->t_pulse, chem->t_pulse_norm );
     printf("    Gas length: %1.4e [m]\n", chem->Lz);
-    printf("    Number of z-layers: %d\n", chem->nz);
-    printf("    Z-location: %1.4e [m] (z_i = %d)\n", chem->z_mm*1e-3,chem->z_i);
+    if (solver->ndims < 3) {
+      printf("    Number of z-layers: %d\n", chem->nz);
+      printf("    Z-location: %1.4e [m] (z_i = %d)\n", chem->z_mm*1e-3,chem->z_i);
+    }
     printf("    lambda_ac (acoustic spatial period): %1.4e (m)\n", (2*chem->pi/chem->kg) );
     printf("      normalized lambda_ac: %1.4e\n", (2*chem->pi/chem->kg)/chem->L_ref );
     printf("    tau_ac (acoustic time period): %1.4e (s)\n", (2*chem->pi/chem->kg)/chem->cs );
@@ -433,18 +483,17 @@ int ChemistryInitialize( void*  s, /*!< Solver object of type #HyPar */
     printf("    Temperature: %1.4e (Pa)\n", chem->Ti);
   }
 
-  int nz = chem->z_i + 1;
-  chem->nspecies = 8; // O2, O3, 1D, 1Dg, 3Su, 1Sg, CO2, hnu
-  chem->n_reacting_species = (chem->nspecies - 1) * nz; // not include hnu
-  // define strides
-  chem->grid_stride = chem->n_flow_vars+chem->n_reacting_species;
-  chem->z_stride = chem->nspecies - 1;
-
   // allocate arrays
   chem->nv_hnu   = (double*) calloc (solver->npoints_local_wghosts*nz, sizeof(double));
 
   /* allocate array to hold the beam intensity field */
+  if (!mpi->rank) {
+    fflush(stdout);
+  }
   chem->imap = (double*) calloc (solver->npoints_local_wghosts, sizeof(double));
+  if (!mpi->rank) {
+    fflush(stdout);
+  }
   /* read beam intensity from provided file, if available */
   int read_flag = 0;
   char fname_root[_MAX_STRING_SIZE_] = "imap";
@@ -458,12 +507,17 @@ int ChemistryInitialize( void*  s, /*!< Solver object of type #HyPar */
     if (!mpi->rank) {
       printf("ChemistryInitialize(): could not read intensity map from file; setting it as:.\n");
       printf("ChemistryInitialize():      IA + IB * cos( kg * x * (1-IC*x) )                \n");
+      fflush(stdout);
     }
 
     // get xmin of the domain
     double x0 = 0.0;
     _GetCoordinate_(0,0,solver->dim_local,solver->ghosts,solver->x,x0);
     MPIMin_double(&x0, &x0, 1, &mpi->world);
+
+    if (!mpi->rank) {
+      fflush(stdout);
+    }
 
     int index[solver->ndims];
     int done = 0; _ArraySetValue_(index,solver->ndims,0);
@@ -474,7 +528,25 @@ int ChemistryInitialize( void*  s, /*!< Solver object of type #HyPar */
       _ArrayIncrementIndex_(solver->ndims,solver->dim_local,index,done);
 
     }
+
+    if (!mpi->rank) {
+      fflush(stdout);
+    }
   }
+
+  if (!mpi->rank) {
+    fflush(stdout);
+  }
+
+  // Allocate GPU memory for chemistry arrays if GPU is enabled
+#ifndef GPU_NONE
+  if (GPUShouldUse()) {
+    if (GPUChemistryAllocate(chem, solver->npoints_local_wghosts, nz)) {
+      fprintf(stderr, "Error: Failed to allocate GPU memory for chemistry\n");
+      return 1;
+    }
+  }
+#endif
 
   count++;
   return 0;

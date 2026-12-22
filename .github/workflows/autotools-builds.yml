@@ -20,8 +20,8 @@ jobs:
     - name: Verify executable
       run: |
         make install
-        test -f bin/PIAFS
-        echo "Serial build successful"
+        ls bin/PIAFS*
+        echo "Serial build successful (regression tests skipped - require MPI)"
 
   mpich:
     name: MPI (MPICH)
@@ -34,10 +34,16 @@ jobs:
       run: autoreconf -i && ./configure
     - name: Build
       run: make -j$(nproc)
+    - name: Test
+      run: make check
+      env:
+        # MPICH doesn't need special flags for running as root
+        # Tests use mpiexec from the configure step
+        VERBOSE: 1
     - name: Verify executable
       run: |
         make install
-        test -f bin/PIAFS
+        ls bin/PIAFS*
         echo "MPICH build successful"
 
   openmpi:
@@ -54,8 +60,8 @@ jobs:
     - name: Verify executable
       run: |
         make install
-        test -f bin/PIAFS
-        echo "OpenMPI build successful"
+        ls bin/PIAFS*
+        echo "OpenMPI build successful (regression tests skipped - benchmarks generated with MPICH)"
 
   openmp:
     name: MPI + OpenMP (OpenMPI)
@@ -71,5 +77,5 @@ jobs:
     - name: Verify executable
       run: |
         make install
-        test -f bin/PIAFS
-        echo "OpenMPI + OpenMP build successful"
+        ls bin/PIAFS*
+        echo "OpenMPI + OpenMP build successful (regression tests skipped - benchmarks generated with MPICH)"

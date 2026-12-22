@@ -9,7 +9,10 @@
 
 /*! @mainpage
 
-  @author Debojyoti Ghosh [\b Email: (first name) (dot) (last name) (at) gmail (dot) com, \b Website: http://debog.github.io/]
+  \image html piafs.jpg width=400px
+
+  @author Debojyoti Ghosh [\b Email: ghosh5@llnl.gov],
+          Albertine Oudin [\b Email: oudin1@llnl.gov]
 
   PIAFS: Compressible Euler/Navier-Stokes Solver on Cartesian Grids
   -------------------------------------------------------------------
@@ -19,44 +22,58 @@
 
   Documentation
   -------------
-  To generate a local copy of this documentation, run "doxygen Doxyfile" in $(root_dir). The folder $(root_dir)/doc
-  should contain the generated documentation in HTML format.
+  To generate a local copy of this documentation, run the following in the root directory:
+  \code{.sh}
+  doxygen Doxyfile
+  \endcode
+  The folder \c doc/html will contain the generated documentation in HTML format.
 
-  Compiling
-  ---------
+  Quick Start
+  -----------
 
-  To compile PIAFS, follow these steps in the root directory:
+  PIAFS supports two build systems: \b CMake (recommended) and \b Autotools.
 
-        autoreconf -i
-        [CFLAGS="..."] [CXXFLAGS="..."] ./configure [options]
-        make
-        make install
+  \b CMake \b build:
+  \code{.sh}
+  mkdir build && cd build
+  cmake ..
+  make -j 4
+  \endcode
 
-  CFLAGS and CXXFLAGS should include all the compiler flags.
+  \b Autotools \b build:
+  \code{.sh}
+  autoreconf -i
+  ./configure
+  make && make install
+  \endcode
 
-  \b Note: Default installation target is its own directory, and thus "make install" should not require
-           administrative privileges. The binary will be placed in \a bin/ subdirectory.
+  For detailed build instructions, options, and troubleshooting, see:
+  + \ref cmake_build "Building PIAFS with CMake" - CMake build guide
+  + \ref autotools_build "Building PIAFS with Autotools" - Autotools build guide
+  + \ref Input_Files - Input file documentation
+  + \ref Numerical_Method - Numerical methods documentation
 
-  The configure options can include options such as BLAS/LAPACK location, MPI directory, etc. Type "./configure --help"
-  to see a full list. The options specific to PIAFS are:
-  + \--enable-serial: Compile a serial version without MPI.
-  + \--with-mpi-dir: Specify path where mpicc is installed, if not in standard path.
-  + \--enable-omp: Enable OpenMP threads.
+  \b Key \b build \b options:
+  + CMake: \c -DENABLE_SERIAL=ON (serial mode), \c -DENABLE_OMP=ON (OpenMP)
+  + Autotools: \c --enable-serial (serial mode), \c --enable-omp (OpenMP)
 
   Running
   -------
   + It's best to start with some examples. See the section on examples.
-  + To run more cases, see the section in input files for a complete description of input files required.
+  + To run more cases, see the section on input files for a complete description of input files required.
 
 */
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/time.h>
 #include <string>
 
 #include <mpivars_cpp.h>
 #include <simulation_library.h>
+#include <build_info.h>
+#include <gpu_runtime.h>
 
 static const char help[] = "PIAFS - A finite-difference algorithm for the compressible Euler/Navier-Stokes equations";
 
@@ -67,6 +84,9 @@ static const char help[] = "PIAFS - A finite-difference algorithm for the compre
 */
 int main(int argc, char **argv)
 {
+  /* Set stdout to line-buffered mode for better output in multi-process context */
+  setvbuf(stdout, NULL, _IOLBF, 0);
+
   int               ierr = 0, d, n;
   struct timeval    main_start, solve_start;
   struct timeval    main_end  , solve_end  ;
@@ -75,7 +95,31 @@ int main(int argc, char **argv)
   int world = 0;
   int rank  = 0;
   int nproc = 1;
+  printf("================================================================================\n");
   printf("PIAFS - Serial Version\n");
+  printf("  Version: %s\n", PIAFS_VERSION);
+  printf("  Git Hash: %s (branch: %s)%s\n", PIAFS_GIT_HASH, PIAFS_GIT_BRANCH,
+         (strcmp(PIAFS_GIT_DIRTY, "yes") == 0) ? " [dirty]" : "");
+  printf("  Build Date: %s\n", PIAFS_BUILD_DATE);
+  printf("  Build Type: %s\n", PIAFS_BUILD_TYPE);
+  printf("  MPI Mode: %s\n", PIAFS_MPI_MODE);
+  printf("  OpenMP: %s\n", PIAFS_OPENMP);
+#ifdef GPU_CUDA
+  {
+    int gpu_count = GPUGetDeviceCount();
+    if (gpu_count > 0) {
+      printf("  GPU Devices: %d\n", gpu_count);
+    }
+  }
+#elif defined(GPU_HIP)
+  {
+    int gpu_count = GPUGetDeviceCount();
+    if (gpu_count > 0) {
+      printf("  GPU Devices: %d\n", gpu_count);
+    }
+  }
+#endif
+  printf("================================================================================\n");
 #else
   MPI_Comm world;
   int rank, nproc;
@@ -83,7 +127,76 @@ int main(int argc, char **argv)
   MPI_Comm_dup(MPI_COMM_WORLD, &world);
   MPI_Comm_rank(MPI_COMM_WORLD,&rank );
   MPI_Comm_size(MPI_COMM_WORLD,&nproc);
-  if (!rank) printf("PIAFS - Parallel (MPI) version with %d processes\n",nproc);
+
+  /* Compute local rank (rank within the node) for GPU assignment */
+  int local_rank = 0;
+  int local_size = 1;
+  int gpu_count_local = 0;
+  int gpu_count_total = 0;
+  int num_nodes = 1;
+#if defined(GPU_CUDA) || defined(GPU_HIP)
+  {
+    MPI_Comm shmcomm;
+    MPI_Comm_split_type(MPI_COMM_WORLD, MPI_COMM_TYPE_SHARED, 0, MPI_INFO_NULL, &shmcomm);
+    MPI_Comm_rank(shmcomm, &local_rank);
+    MPI_Comm_size(shmcomm, &local_size);
+    MPI_Comm_free(&shmcomm);
+
+    /* Initialize GPU for this MPI rank and get device count */
+    if (GPUShouldUse()) {
+      gpu_count_local = GPUInitializeMPI(rank, local_rank, local_size);
+      if (gpu_count_local < 0) {
+        fprintf(stderr, "[Rank %d] Error: GPU initialization failed\n", rank);
+        MPI_Abort(MPI_COMM_WORLD, 1);
+      }
+    } else {
+      gpu_count_local = GPUGetDeviceCount();
+    }
+
+    /* Count total GPUs across all nodes (only local rank 0 contributes to avoid double counting) */
+    int my_gpu_contribution = (local_rank == 0) ? gpu_count_local : 0;
+    int my_node_contribution = (local_rank == 0) ? 1 : 0;
+    MPI_Reduce(&my_gpu_contribution, &gpu_count_total, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+    MPI_Reduce(&my_node_contribution, &num_nodes, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+  }
+#endif
+
+  if (!rank) {
+    printf("================================================================================\n");
+    printf("PIAFS - Parallel (MPI) version with %d processes\n", nproc);
+    printf("  Version: %s\n", PIAFS_VERSION);
+    printf("  Git Hash: %s (branch: %s)%s\n", PIAFS_GIT_HASH, PIAFS_GIT_BRANCH,
+           (strcmp(PIAFS_GIT_DIRTY, "yes") == 0) ? " [dirty]" : "");
+    printf("  Build Date: %s\n", PIAFS_BUILD_DATE);
+    printf("  Build Type: %s\n", PIAFS_BUILD_TYPE);
+    printf("  OpenMP: %s\n", PIAFS_OPENMP);
+#ifdef GPU_CUDA
+    {
+      if (gpu_count_total > 0) {
+        printf("  GPU Devices: %d total (%d per node, %d node%s)",
+               gpu_count_total, gpu_count_local, num_nodes, num_nodes > 1 ? "s" : "");
+        if (GPUShouldUse()) {
+          printf(" (GPU ENABLED)\n");
+        } else {
+          printf(" (GPU DISABLED - set PIAFS_USE_GPU=1 to enable)\n");
+        }
+      }
+    }
+#elif defined(GPU_HIP)
+    {
+      if (gpu_count_total > 0) {
+        printf("  GPU Devices: %d total (%d per node, %d node%s)",
+               gpu_count_total, gpu_count_local, num_nodes, num_nodes > 1 ? "s" : "");
+        if (GPUShouldUse()) {
+          printf(" (GPU ENABLED)\n");
+        } else {
+          printf(" (GPU DISABLED - set PIAFS_USE_GPU=1 to enable)\n");
+        }
+      }
+    }
+#endif
+    printf("================================================================================\n");
+  }
 #endif
 
   gettimeofday(&main_start,NULL);
