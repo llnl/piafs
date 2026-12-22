@@ -53,7 +53,7 @@ jobs:
 
   clang_tidy:
     name: Static analysis (clang-tidy)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install base dependencies

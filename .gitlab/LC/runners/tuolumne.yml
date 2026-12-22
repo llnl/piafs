@@ -47,7 +47,9 @@ stages:
     - export AMD_LOG_LEVEL=2
     - export MPICH_GPU_SUPPORT_ENABLED=1
     - export HSA_XNACK=1
-    - flux proxy "${JOBID}" flux run -N 1 -n 1 -c 16 -vv ${TEST_SCRIPT}
+    # Run the script as the initial program of a whole-node subinstance: it sees all cores,
+    # and the tests can use the whole node.
+    - flux proxy "${JOBID}" flux alloc -N 1 --exclusive -o cpu-affinity=off -o mpibind=off ${TEST_SCRIPT}
 
 ##############################################################################
 # JOBS

@@ -127,8 +127,9 @@ file(APPEND "${RUN_SCRIPT}" "echo \"Running PIAFS with ${MPI_RANKS} GPU(s)...\"\
 
 if(IS_MATRIX)
   # Matrix uses srun with -G flag for GPU allocation
-  # Note: Running inside CI allocation, use --overlap and disable CPU binding
-  file(APPEND "${RUN_SCRIPT}" "srun --overlap --cpu-bind=none -n ${MPI_RANKS} -G ${MPI_RANKS} -N 1 ${PIAFS_EXEC} 2>&1 | tee -a out.log\n")
+  # Note: Running inside CI allocation, use --overlap and disable CPU binding.
+  # mpibind numbers the GPUs of the node, which hides the GPUs of a step that has fewer than 4.
+  file(APPEND "${RUN_SCRIPT}" "srun --overlap --mpibind=off --cpu-bind=none -n ${MPI_RANKS} -G ${MPI_RANKS} -N 1 ${PIAFS_EXEC} 2>&1 | tee -a out.log\n")
 elseif(IS_TUOLUMNE)
   # Tuolumne uses flux run with --gpus-per-task
   # Note: Running inside CI allocation, no need to specify queue or --exclusive flag
