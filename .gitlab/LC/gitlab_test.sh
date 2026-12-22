@@ -44,6 +44,7 @@ echo "============="
 echo "Setup modules"
 echo "============="
 
+echo "MODULEPATH: ${MODULEPATH:-}"
 if [[ -n ${modules} ]]
 then
     module load ${modules}
