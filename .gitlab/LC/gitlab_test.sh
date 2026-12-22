@@ -4,6 +4,9 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
+# Keep a copy of the output next to the build directory
+exec > >(tee "${PWD}/../ci_$(hostname)_${CI_PIPELINE_ID}.log") 2>&1
+
 echo "Start: $(date)"
 
 echo "========="
