@@ -317,9 +317,9 @@ int ChemistryInitialize( void*  s, /*!< Solver object of type #HyPar */
   chem->f_O2 = 1.0 - chem->f_CO2;
 
   /*compute mass fractions */
-  
-  chem->fm_O2 =  chem->f_O2 * chem->M_O2 / (chem->f_O2 * chem->M_O2 + chem->f_CO2 * chem->M_CO2 ) ; 
-  chem->fm_CO2 = chem->f_CO2 * chem->M_CO2 / (chem->f_O2 * chem->M_O2 + chem->f_CO2 * chem->M_CO2 ) ; 
+
+  chem->fm_O2 =  chem->f_O2 * chem->M_O2 / (chem->f_O2 * chem->M_O2 + chem->f_CO2 * chem->M_CO2 ) ;
+  chem->fm_CO2 = chem->f_CO2 * chem->M_CO2 / (chem->f_O2 * chem->M_O2 + chem->f_CO2 * chem->M_CO2 ) ;
 
   /* compute gas properties */
   chem->R = chem->NA*chem->kB / (chem->f_O2*chem->M_O2 + chem->f_CO2*chem->M_CO2);
