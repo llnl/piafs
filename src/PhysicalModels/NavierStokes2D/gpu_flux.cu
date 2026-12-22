@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_flux.cu
     @brief GPU kernels and launch wrappers for NavierStokes2D flux computation
 */

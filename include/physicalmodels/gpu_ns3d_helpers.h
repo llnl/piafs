@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_ns3d_helpers.h
     @brief Shared GPU helper functions for NavierStokes3D
     @details These are inline device functions that can be included in multiple .cu files

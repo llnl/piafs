@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu.h
     @brief GPU abstraction layer for CUDA and HIP
     @author GPU Support Implementation

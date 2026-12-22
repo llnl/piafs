@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_upwind.cu
     @brief GPU kernels for NavierStokes2D upwinding
 */

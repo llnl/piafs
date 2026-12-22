@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_mpi_kernels.cu
     @brief GPU kernels for packing/unpacking MPI halo regions (ndims <= 3)
 */

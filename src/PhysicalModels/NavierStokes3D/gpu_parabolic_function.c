@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_parabolic_function.c
     @brief GPU-enabled parabolic function for 3D Navier-Stokes
 */

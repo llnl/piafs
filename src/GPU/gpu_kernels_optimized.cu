@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_kernels_optimized.cu
     @brief Optimized GPU kernels with memory coalescing and kernel fusion
 */

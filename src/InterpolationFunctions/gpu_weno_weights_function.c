@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_weno_weights_function.c
     @brief Host-side wrappers for computing WENO nonlinear weights on GPU
 */

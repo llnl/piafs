@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_hyperbolic_launch.cu
     @brief GPU hyperbolic kernel launch wrappers
 */

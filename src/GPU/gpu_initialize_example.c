@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_initialize_example.c
     @brief Example of GPU-enabled memory allocation for Initialize()
 

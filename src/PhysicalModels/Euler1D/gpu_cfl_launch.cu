@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_cfl_launch.cu
     @brief Launch wrapper for GPU Euler 1D CFL kernel
 */

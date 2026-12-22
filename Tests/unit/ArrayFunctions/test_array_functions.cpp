@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file test_array_functions.cpp
     @brief Unit tests for array functions
     @author Unit Test Suite

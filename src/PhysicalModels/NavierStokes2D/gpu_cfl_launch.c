@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_cfl_launch.c
     @brief CPU fallback for GPU Navier-Stokes 2D CFL launch
 */

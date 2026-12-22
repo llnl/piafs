@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_mpi_launch.c
     @brief CPU fallback for GPU MPI kernel launch wrappers
     @details These are no-op stubs used when building without GPU support.

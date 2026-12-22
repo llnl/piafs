@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_chemistry.cu
     @brief GPU kernels for chemistry computations
     @author Debojyoti Ghosh, Albertine Oudin

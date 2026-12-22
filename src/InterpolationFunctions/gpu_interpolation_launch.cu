@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_interpolation_launch.cu
     @brief GPU interpolation kernel launch wrappers (compiled with CUDA/HIP)
 */

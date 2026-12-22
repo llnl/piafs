@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_weno_weights.cu
     @brief GPU kernels for WENO5 nonlinear weight computation (Jiang-Shu)
 */

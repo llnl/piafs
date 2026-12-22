@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_upwind_launch.cu
     @brief GPU upwind kernel launch wrappers for NavierStokes2D with dynamic workspace allocation
 */

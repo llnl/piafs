@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file test_common_functions.cpp
     @brief Unit tests for common functions
     @author Unit Test Suite

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_source_launch.c
     @brief GPU source kernel launch wrappers (CPU fallback) for Euler1D
 */

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2018, Lawrence Livermore National Security, LLC
+
 /*! @file gpu_chemistry.c
     @brief GPU-enabled chemistry functions
     @author Debojyoti Ghosh, Albertine Oudin
