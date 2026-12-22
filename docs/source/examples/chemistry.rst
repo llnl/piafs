@@ -41,6 +41,7 @@ Available Examples
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **Locations:**
+
 * ``Examples/2D_NavierStokes/BeamInducedDensityMod_1D_x``
 * ``Examples/2D_NavierStokes/Inviscid_BeamInducedDensityMod_1D_x``
 
@@ -50,6 +51,7 @@ Subsonic/Supersonic Jets with Heating
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **Locations:**
+
 * ``Examples/2D_NavierStokes/Uniform_Subsonic_Jet``
 * ``Examples/2D_NavierStokes/Uniform_Supersonic_Jet``
 
@@ -59,6 +61,7 @@ Jet flows with photochemical heat release.
 ~~~~~~~~~~~
 
 **Locations:**
+
 * ``Examples/3D_NavierStokes/BeamInducedDensityMod_1D_x``
 * ``Examples/3D_NavierStokes/DensityFluctuations``
 

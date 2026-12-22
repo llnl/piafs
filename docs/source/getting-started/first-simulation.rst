@@ -149,7 +149,7 @@ You should see output like:
 
    ================================================================================
    PIAFS - Parallel (MPI) version with 4 processes
-     Version: 0.1
+     Version: 2.0
      Build Type: Release
    ================================================================================
 
@@ -173,7 +173,7 @@ Since we set ``op_file_format = binary``, use the Python plotting scripts:
 .. code-block:: bash
 
    export PIAFS_DIR=/path/to/piafs
-   python $PIAFS_DIR/Examples/Python/plotSolution1D.py
+   python $PIAFS_DIR/Examples/Python/plotSolution_1DBinary.py
 
 **Alternative: Convert to text format**
 

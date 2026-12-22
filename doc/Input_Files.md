@@ -193,8 +193,8 @@ Requirement: \b optional
 Read by: WENOInitialize() 
 
 Description: Specify parameters related to WENO-type spatial discretization. This file is relevant only if a WENO-type 
-             method is being used for spatial discretization (for example: Interp1PrimFifthOrderCRWENO(), Interp1PrimFifthOrderWENO(),
-             Interp1PrimFifthOrderHCWENO() ). For most cases, this file is useful if a very specific study on the behavior of the
+             method is being used for spatial discretization (for example: Interp1PrimFifthOrderCRWENO(), Interp1PrimFifthOrderWENO() ).
+             For most cases, this file is useful if a very specific study on the behavior of the
              WENO-type method is being carried out; typically, the default values are enough to ensure "good" solutions.
 
 Format: ASCII text

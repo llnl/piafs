@@ -46,10 +46,13 @@ Subsonic/Supersonic Jets
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **Locations:**
+
 * ``Examples/2D_NavierStokes/Uniform_Subsonic_Jet``
 * ``Examples/2D_NavierStokes/Uniform_Supersonic_Jet``
 
 Jet flows with photochemical heating.
+
+See :doc:`chemistry` for the beam-induced density modulation examples.
 
 Radial Expansion Wave
 ~~~~~~~~~~~~~~~~~~~~~
@@ -58,6 +61,20 @@ Radial Expansion Wave
 
 Radially symmetric flow with exact solution.
 
+Density Sine Wave
+~~~~~~~~~~~~~~~~~
+
+**Location:** ``Examples/2D_NavierStokes/DensitySineWave``
+
+Advection of a density wave with exact solution.
+
+Pressure Perturbation
+~~~~~~~~~~~~~~~~~~~~~
+
+**Location:** ``Examples/2D_NavierStokes/PressurePerturbation_1D_x``
+
+Acoustic wave propagation from a pressure perturbation that varies along x.
+
 Visualization
 -------------
 
@@ -65,9 +82,8 @@ For 2D examples, use:
 
 * Python scripts (for binary format)
 * Tecplot/VisIt (for tecplot2d format)
-* ParaView (after conversion)
 
 .. code-block:: bash
 
    export PIAFS_DIR=/path/to/piafs
-   python $PIAFS_DIR/Examples/Python/plotSolution2D.py
+   python $PIAFS_DIR/Examples/Python/plotSolution_2DBinary.py

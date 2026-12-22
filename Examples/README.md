@@ -58,8 +58,8 @@ Common input files found in each example:
 ### Scheme-Specific Input Files
 
 Some examples include additional input files for specific numerical schemes:
-- `lusolver.inp` - For compact finite-difference schemes (e.g., CRWENO, HCWENO)
-- `weno.inp` - For WENO-type schemes (WENO, CRWENO, HCWENO)
+- `lusolver.inp` - For compact finite-difference schemes (e.g., CRWENO)
+- `weno.inp` - For WENO-type schemes (WENO, CRWENO)
 - `chemistry.inp` - For cases with photo-chemical reactions
 
 These scheme-specific files are present only in examples that use them. If you want to run a different case with these schemes, you can copy the appropriate input file from another example. **In the absence of these files, the scheme will execute using default parameters.**
@@ -90,9 +90,9 @@ If `op_file_format` is set to `text` in `solver.inp`, solutions are written as A
 If `op_file_format` is set to `binary`, use the Python scripts in `Examples/Python/plotSolution*.py`:
 ```bash
 export PIAFS_DIR=/path/to/piafs
-python Examples/Python/plotSolution1D.py  # for 1D cases
-python Examples/Python/plotSolution2D.py  # for 2D cases
-python Examples/Python/plotSolution3D.py  # for 3D cases
+python Examples/Python/plotSolution_1DBinary.py          # for 1D cases
+python Examples/Python/plotSolution_2DBinary.py          # for 2D cases
+python Examples/Python/plotPrimitiveVars_xy_3DBinary.py  # for 3D cases
 ```
 
 ### Tecplot Format
@@ -119,4 +119,4 @@ See `Extras/README` for details.
 For questions or issues:
 - Check the example-specific README.md
 - Review the main PIAFS documentation
-- Report issues at: https://github.com/anthropics/piafs/issues (if applicable)
+- Report issues at: https://github.com/LLNL/piafs/issues

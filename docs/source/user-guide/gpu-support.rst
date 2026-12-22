@@ -43,6 +43,8 @@ Environment Variables
 * ``PIAFS_GPU_VERBOSE=1`` - Verbose GPU output
 * ``PIAFS_GPU_VALIDATE=1`` - Enable validation
 * ``PIAFS_GPU_SYNC_EVERY_OP=1`` - Debug synchronization
+* ``PIAFS_GPU_BLOCK_SIZE`` - GPU block size (a multiple of 32, at most 1024)
+* ``PIAFS_FORCE_GPU_AWARE_MPI`` - Override the detection of GPU-aware MPI (1=on, 0=off)
 
 **Note:** You only need to set ``PIAFS_USE_GPU=0`` if you want to disable GPU execution for a GPU-enabled build.
 

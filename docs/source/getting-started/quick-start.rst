@@ -102,7 +102,7 @@ Depending on the output format specified in ``solver.inp``:
 .. code-block:: bash
 
    export PIAFS_DIR=/path/to/piafs
-   python $PIAFS_DIR/Examples/Python/plotSolution1D.py
+   python $PIAFS_DIR/Examples/Python/plotSolution_1DBinary.py
 
 **Tecplot format** (``op_file_format = tecplot2d``):
 

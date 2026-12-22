@@ -47,9 +47,9 @@ PIAFS includes Python scripts for binary format:
 .. code-block:: bash
 
    export PIAFS_DIR=/path/to/piafs
-   python $PIAFS_DIR/Examples/Python/plotSolution1D.py
-   python $PIAFS_DIR/Examples/Python/plotSolution2D.py
-   python $PIAFS_DIR/Examples/Python/plotSolution3D.py
+   python $PIAFS_DIR/Examples/Python/plotSolution_1DBinary.py
+   python $PIAFS_DIR/Examples/Python/plotSolution_2DBinary.py
+   python $PIAFS_DIR/Examples/Python/plotPrimitiveVars_xy_3DBinary.py
 
 Gnuplot
 ~~~~~~~
@@ -68,10 +68,10 @@ MATLAB/Octave
    data = load('op_00100.dat');
    plot(data(:,1), data(:,2))
 
-ParaView/VisIt
-~~~~~~~~~~~~~~
+Tecplot/VisIt
+~~~~~~~~~~~~~
 
-Use the conversion utilities in ``Extras/`` to convert binary to VTK format.
+Use ``Extras/BinaryToTecplot.c`` to convert binary output to the Tecplot format.
 
 Analyzing Results
 -----------------
@@ -95,7 +95,8 @@ The ``Extras/`` directory contains utilities for:
 
 * Binary to text conversion
 * Binary to Tecplot conversion
-* Grid file generation
+* Binary output to initial solution conversion
+* Comparison of two solutions
 
 Next Steps
 ----------

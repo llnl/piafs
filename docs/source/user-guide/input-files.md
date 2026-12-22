@@ -36,8 +36,9 @@ begin
     n_iter          1000
     dt              0.001
     time_scheme     rk
+    time_scheme_type ssprk3
     model           navierstokes2d
-    hyp_space_scheme 5
+    hyp_space_scheme weno5
     par_space_scheme 2
     op_file_format  binary
     screen_op_iter  100
@@ -57,29 +58,37 @@ end
 | `restart_iter` | int | Iteration to restart from | 0 |
 | `dt` | double | Time step size | 0.0 |
 | `time_scheme` | string | Time integration scheme | euler |
+| `time_scheme_type` | string | Runge-Kutta method | none |
 | `model` | string | Physical model | Must specify |
-| `hyp_space_scheme` | int | Hyperbolic spatial scheme | 1 |
-| `par_space_scheme` | int | Parabolic spatial scheme | 2 |
+| `hyp_space_scheme` | string | Hyperbolic spatial scheme | 1 |
+| `par_space_scheme` | string | Parabolic spatial scheme | 2 |
 | `op_file_format` | string | Output format (text/binary/tecplot2d) | text |
 | `screen_op_iter` | int | Screen output frequency | 1 |
 | `file_op_iter` | int | File output frequency | 1000 |
 
 **Time Integration Schemes:**
 - `euler` - Forward Euler (1st order)
-- `rk` - Runge-Kutta (2nd, 3rd, or 4th order)
+- `rk` - Runge-Kutta; set the method with `time_scheme_type`: `1fe`, `22`, `33`, `44`, `ssprk3`, `tvdrk3`
 
 **Physical Models:**
 - `euler1d` - 1D Euler equations
 - `navierstokes2d` - 2D Navier-Stokes equations
 - `navierstokes3d` - 3D Navier-Stokes equations
 
-**Spatial Schemes:**
+**Hyperbolic Spatial Schemes:**
 - `1` - 1st order upwind
-- `2` - 2nd order MUSCL
-- `3` - 3rd order MUSCL
-- `5` - 5th order WENO
-- `7` - 5th order CRWENO (compact)
-- `9` - 5th order HCWENO (hybrid compact)
+- `2` - 2nd order central
+- `4` - 4th order central
+- `muscl2` - 2nd order MUSCL
+- `muscl3` - 3rd order MUSCL
+- `upw5` - 5th order upwind
+- `cupw5` - 5th order compact upwind
+- `weno5` - 5th order WENO
+- `crweno5` - 5th order CRWENO (compact)
+
+**Parabolic Spatial Schemes:**
+- `2` - 2nd order central
+- `4` - 4th order central
 
 ### boundary.inp (Mandatory)
 
@@ -157,7 +166,7 @@ end
 | `Pr` | Prandtl number | 0.72 |
 | `Re` | Reynolds number | -1 (inviscid) |
 | `T_ref` | Reference temperature (K) | 273.15 |
-| `upwinding` | Upwinding scheme (roe/rusanov/llf) | roe |
+| `upwinding` | Upwinding scheme (roe/rusanov/rf-char/llf-char) | roe |
 
 ### initial.inp (Mandatory)
 
@@ -230,7 +239,7 @@ begin
 end
 ```
 
-See examples in `Examples/` that use chemistry for complete parameter lists.
+See the section on `chemistry.inp` in `doc/Input_Files.md` for the complete parameter list.
 
 ## Input/Output Modes
 

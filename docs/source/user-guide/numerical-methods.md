@@ -33,7 +33,8 @@ Interface fluxes are computed using upwinding with reconstructed left/right stat
 * 3rd order MUSCL
 * 5th order WENO
 * 5th order CRWENO (compact)
-* 5th order HCWENO (hybrid compact)
+* 5th order upwind and compact upwind
+* 2nd and 4th order central
 
 ### Parabolic Term
 
@@ -67,7 +68,8 @@ For the Euler/Navier-Stokes equations:
 
 * **Roe** - Roe's approximate Riemann solver (default)
 * **Rusanov** - Local Lax-Friedrichs
-* **LLF** - Local Lax-Friedrichs
+* **LLF** - Characteristic-based local Lax-Friedrichs (`llf-char`)
+* **RF** - Characteristic-based Roe-fixed (`rf-char`)
 
 ## WENO Schemes
 
