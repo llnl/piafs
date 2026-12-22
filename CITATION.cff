@@ -1,22 +1,27 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Photochemically Induced Acousto-optics Fluid Simulations"
-version: 1.0
-date-released: 2025-10-22
+version: 2.0
+date-released: 2026-12-21
 url: "https://github.com/llnl/piafs"
 repository-code: "https://github.com/llnl/piafs"
-abstract: "PIAFS is a finite-difference code to solve the compressible Navier-Stokes equations with chemical heating on Cartesian grids. It models chemical reactions of air (oxygen and carbon dioxide) with ozone subject to radiation. It uses a high-order WENO spatial discretization and explicit Runge-Kutta time integration. It is capable of parallel simulations using MPI. The code is written in C/C++."
+abstract: "PIAFS is a finite-difference code to solve the compressible Euler/Navier-Stokes equations in one, two, and three dimensions with chemical heating on Cartesian grids. It models chemical reactions of air (oxygen and carbon dioxide) with ozone subject to radiation. It uses a high-order WENO spatial discretization and explicit Runge-Kutta time integration. It is capable of parallel simulations using MPI, and on NVIDIA and AMD GPUs using CUDA and HIP. The code is written in C/C++."
 authors:
   - family-names: Oudin
     given-names: Albertine N.
   - family-names: Ghosh
     given-names: Debojyoti
 identifiers:
+  - type: other
+    value: "LLNL-CODE-2026693"
+    description: "LLNL release number of version 2.0"
   - type: doi
     value: "10.11578/dc.20260220.15"
+    description: "Version 1.0 (2D branch), LLNL-CODE-2015997"
 license: MIT
 keywords:
   - computational fluid dynamics
   - Navier-Stokes
   - WENO
   - MPI
+  - GPU

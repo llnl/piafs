@@ -39,12 +39,26 @@ Additionally, please reference the software:
 
 .. code-block:: bibtex
 
-   @misc{piafs_software,
-     title = {PIAFS: Photochemically Induced Acousto-optics Fluid Simulations},
-     author = {{PIAFS Development Team}},
-     year = {2024},
+   @misc{piafs_v2,
+     title = {{PIAFS}: Photochemically Induced Acousto-optics Fluid Simulations, version 2.0},
+     author = {Oudin, Albertine N. and Ghosh, Debojyoti},
+     year = {2026},
      publisher = {Lawrence Livermore National Laboratory},
      url = {https://github.com/LLNL/piafs},
+     note = {LLNL-CODE-2026693}
+   }
+
+For version 1.0 (the ``2D`` branch):
+
+.. code-block:: bibtex
+
+   @misc{piafs_v1,
+     title = {{PIAFS}: Photochemically Induced Acousto-optics Fluid Simulations, version 1.0},
+     author = {Oudin, Albertine N. and Ghosh, Debojyoti},
+     year = {2026},
+     publisher = {Lawrence Livermore National Laboratory},
+     doi = {10.11578/dc.20260220.15},
+     url = {https://github.com/LLNL/piafs/tree/2D},
      note = {LLNL-CODE-2015997}
    }
 

@@ -104,7 +104,7 @@ Community and Support
 
 * **GitHub Repository**: https://github.com/LLNL/piafs
 * **Issue Tracker**: Report bugs and request features on GitHub
-* **License**: MIT License (LLNL-CODE-2015997)
+* **License**: MIT License (LLNL-CODE-2026693)
 
 Indices and Tables
 ==================

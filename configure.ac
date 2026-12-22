@@ -1,4 +1,4 @@
-AC_INIT([piafs],[0.1],[debojyoti.ghosh@gmail.com])
+AC_INIT([piafs],[2.0],[debojyoti.ghosh@gmail.com])
 AC_CONFIG_SRCDIR([config.h.in])
 AC_CONFIG_HEADERS([config.h])
 echo -n AC_PACKAGE_VERSION>VERSION

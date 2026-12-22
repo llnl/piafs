@@ -369,7 +369,7 @@ When PIAFS starts, it displays configuration information:
 ```
 ================================================================================
 PIAFS - Parallel (MPI) version with 64 processes
-  Version: 0.1
+  Version: 2.0
   Git Hash: abc1234 (branch: main)
   Build Date: 2024-01-15 10:30:45
   Build Type: Release

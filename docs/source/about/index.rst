@@ -14,7 +14,7 @@ Project Information
 
 **Development:** Lawrence Livermore National Laboratory (LLNL)
 
-**License:** MIT License (LLNL-CODE-2015997)
+**License:** MIT License (LLNL-CODE-2026693)
 
 **Repository:** https://github.com/LLNL/piafs
 

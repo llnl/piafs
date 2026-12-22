@@ -10,9 +10,9 @@ import sys
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'PIAFS'
-copyright = '2024, Lawrence Livermore National Security, LLC'
+copyright = '2018, Lawrence Livermore National Security, LLC'
 author = 'PIAFS Development Team'
-release = '0.1'
+release = '2.0'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

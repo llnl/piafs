@@ -3,12 +3,14 @@ License
 
 PIAFS is distributed under the MIT License.
 
-**LLNL-CODE-2015997**
+Version 2.0: **LLNL-CODE-2026693**
+
+Version 1.0 (the ``2D`` branch): **LLNL-CODE-2015997**
 
 MIT License
 -----------
 
-Copyright (c) 2024, Lawrence Livermore National Security, LLC
+Copyright (c) 2018, Lawrence Livermore National Security, LLC
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

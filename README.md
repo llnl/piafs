@@ -10,15 +10,17 @@ PIAFS: Photochemically Induced Acousto-optics Fluid Simulations
 [Documentation](#documentation) -
 [Compiling](#compiling) -
 [Running](#running) -
-[Plotting](#plotting)
-[Release](#release) -
+[Plotting](#plotting) -
+[Release](#release)
 
 </div>
 
 ## Overview
 
 `PIAFS` is a finite-difference code to solve the compressible Euler/Navier-Stokes
-equations with chemical heating on Cartesian grids. 
+equations with chemical heating on Cartesian grids in one, two, and three
+dimensions. It runs in parallel with MPI, and on NVIDIA and AMD GPUs with CUDA
+and HIP.
 
 ## Getting the Code
 
@@ -31,6 +33,9 @@ git clone git@github.com:LLNL/piafs.git
 ```
 git clone https://github.com/LLNL/piafs.git
 ```
+
+The `master` branch is version 2.0. The `2D` branch is version 1.0, the earlier 1D
+and 2D code without GPU support.
 
 ## Documentation
 
@@ -247,12 +252,15 @@ PIAFS_DIR=/path/to/piafs
 + If `op_file_format` is set to `tecplot2d`, the solutions are written as a 2D ASCII Tecplot file and
   can be visualized in Tecplot or VisIt.
 
+3D:
++ The Python scripts `Examples/Python/plot*_3DBinary.py` plot slices of binary solution files.
+
 ## Funding
 
 This work was funded by the Laboratory Research and Development Program at LLNL under Project Tracking Code No. 24-ERD-001.
 
 ## Release
 
-LLNL-CODE-2015997
-
-**DOI:** [10.11578/dc.20260220.15](https://doi.org/10.11578/dc.20260220.15)
+- Version 2.0 (`master` branch): LLNL-CODE-2026693
+- Version 1.0 (`2D` branch): LLNL-CODE-2015997,
+  DOI: [10.11578/dc.20260220.15](https://doi.org/10.11578/dc.20260220.15)
